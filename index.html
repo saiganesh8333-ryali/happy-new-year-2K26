@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Happy New Year 2K26</title>
+<style>
+body {
+  margin:0;
+  overflow:hidden;
+  background:black;
+  font-family:Arial, sans-serif;
+}
+h1 {
+  position:absolute;
+  top:40%;
+  width:100%;
+  text-align:center;
+  font-size:80px;
+  font-weight:bold;
+  animation: rainbow 4s infinite linear, pulse 2s infinite alternate;
+  z-index:10;
+}
+@keyframes pulse {
+  0% {text-shadow:0 0 20px #fff;}
+  50% {text-shadow:0 0 40px #fff,0 0 60px #ff0;}
+  100% {text-shadow:0 0 20px #fff;}
+}
+@keyframes rainbow {
+  0%{color:red;}
+  14%{color:orange;}
+  28%{color:yellow;}
+  42%{color:green;}
+  57%{color:cyan;}
+  71%{color:blue;}
+  85%{color:magenta;}
+  100%{color:red;}
+}
+canvas {
+  position:fixed;
+  top:0;
+  left:0;
+}
+</style>
+</head>
+<body>
+<h1>HAPPY NEW YEAR</h1>
+<canvas id="canvas"></canvas>
+<script>
+const canvas=document.getElementById('canvas');
+const ctx=canvas.getContext('2d');
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+class Particle{
+  constructor(x,y,color){
+    this.x=x;
+    this.y=y;
+    this.radius=Math.random()*3+2;
+    this.color=color;
+    this.speedX=(Math.random()-0.5)*8;
+    this.speedY=(Math.random()-0.5)*8;
+    this.life=100;
+  }
+  update(){
+    this.x+=this.speedX;
+    this.y+=this.speedY;
+    this.life--;
+  }
+  draw(){
+    ctx.beginPath();
+    ctx.arc(this.x,this.y,this.radius,0,Math.PI*2);
+    ctx.fillStyle=this.color;
+    ctx.fill();
+  }
+}
+
+let particles=[];
+const colors=['red','orange','yellow','green','cyan','blue','magenta'];
+
+function explode(x,y){
+  for(let i=0;i<50;i++){
+    particles.push(new Particle(x,y,colors[Math.floor(Math.random()*colors.length)]));
+  }
+}
+
+// auto fireworks loop
+setInterval(()=>{
+  const x=Math.random()*canvas.width;
+  const y=Math.random()*canvas.height/2; // upper half
+  explode(x,y);
+}, 800);
+
+function animate(){
+  ctx.fillStyle='rgba(0,0,0,0.2)';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  particles=particles.filter(p=>p.life>0);
+  particles.forEach(p=>{
+    p.update();
+    p.draw();
+  });
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+</body>
+</html>
